@@ -84,20 +84,27 @@ async function toonWachtwoord(id, z) {
 }
 
 const proef = extra => ({ v: 1, id: 'proef-' + crypto.randomUUID(), instance_id: 'proef', klant: 'Testklant', ...extra });
-function begin() {
+// Een passkey maken geeft geen enkele toegang: ze telt pas als haar publieke sleutel in een versie van Btechnics IOT staat.
+function maakKaart(titel) {
   const plaats = el('div');
-  if (TERUG) return toon(el('h1', 'Niets te bevestigen'), el('p', 'Open deze pagina vanuit de Work app.'));
-  const maak = knop('Testpasskey maken', async () => {
+  const maak = knop('Passkey maken', async () => {
     maak.disabled = true;
     try {
-      const s = await kern.maakSleutel('Btechnics test');
+      const s = await kern.maakSleutel('Btechnics bevestigen');
       localStorage.setItem('proefsleutels', JSON.stringify([...bewaard(), s]));
-      plaats.replaceChildren(melding('gelukt', 'Testpasskey gemaakt', 'Ga verder met stap 2.'));
+      plaats.replaceChildren(melding('gelukt', 'Passkey gemaakt', 'Ze werkt pas bij klanten na een nieuwe versie van Btechnics IOT.'), technisch(s));
     } catch (e) { plaats.replaceChildren(melding('fout', ...(e?.name === 'NotAllowedError' ? ['Geen passkey gemaakt', 'Je hebt geannuleerd of het duurde te lang. Probeer gerust opnieuw.'] : ['Dat lukte niet', e?.message || 'Onbekende fout']))); }
     maak.disabled = false;
   });
-  toon(el('h1', 'Bevestigen uitproberen'), el('p', 'Alles op deze pagina is een test. Er vertrekt niets naar een klant.'), plaats,
-    el('section', [el('h2', '1. Testpasskey maken'), el('p', 'Eén keer, op je Mac. Via iCloud staat ze daarna ook op je iPhone.'), maak], { className: 'kaart' }),
+  return el('section', [el('h2', titel), el('p', 'Eén keer, op je Mac. Kies voor iCloud Sleutelhanger, dan staat ze daarna ook op je iPhone.'), maak, plaats], { className: 'kaart' });
+}
+function nieuweSleutel() {
+  toon(el('h1', 'Nieuwe passkey'), el('p', 'Doe dit enkel de eerste keer, of als je je passkey kwijt bent.'), maakKaart('Passkey maken'));
+}
+function begin() {
+  if (TERUG) return toon(el('h1', 'Niets te bevestigen'), el('p', 'Open deze pagina vanuit de Work app.'));
+  toon(el('h1', 'Bevestigen instellen'), el('p', 'Maak je passkey en probeer ze uit. Er vertrekt niets naar een klant.'),
+    maakKaart('1. Passkey maken'),
     el('section', [el('h2', '2. Een rol wijzigen'), el('p', 'Lees de opdracht na en bevestig.'), knop('Rol wijzigen proberen', () => toonOpdracht(proef({ type: 'set_role', user_id: 'proef', username: 'jan@voorbeeld.be', role: 'medewerker' })), true)], { className: 'kaart' }),
     el('section', [el('h2', '3. Een gebruiker met wachtwoord'), el('p', 'Na het bevestigen verschijnt een nieuw wachtwoord, enkel op dit toestel.'), knop('Gebruiker aanmaken proberen', () => toonOpdracht(proef({ type: 'create_user', name: 'Jan Voorbeeld', username: 'jan@voorbeeld.be', role: 'superadmin' })), true)], { className: 'kaart' }));
 }
@@ -106,6 +113,7 @@ async function start() {
   if (window.top !== window.self) return toon(el('h1', 'Niet toegelaten'), el('p', 'Deze pagina werkt niet binnen een andere site.'));
   if (!window.PublicKeyCredential || !window.isSecureContext) return toon(el('h1', 'Deze browser kan dit niet'), el('p', 'Gebruik een recente Safari of Chrome.'));
   kern.ruimOp().catch(() => {});
+  if (location.hash === '#nieuwe-sleutel') return nieuweSleutel();
   const [, soort, data] = location.hash.match(/^#(opdracht|verzegeld)=(.*)$/s) || [];
   if (!soort) return begin();
   history.replaceState(null, '', location.pathname);
