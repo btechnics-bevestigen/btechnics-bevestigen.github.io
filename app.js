@@ -36,7 +36,7 @@ const bewaard = () => { try { return JSON.parse(localStorage.getItem('proefsleut
 
 async function toonOpdracht(o, terug) {
   let info;
-  try { info = lees(o); } catch (e) { return toon(el('h1', 'Deze opdracht klopt niet'), melding('fout', 'Bevestigen kan niet', e.message), knop('Naar het begin', begin, true)); }
+  try { info = lees(o); } catch (e) { return toon(el('h1', 'Deze vraag klopt niet'), melding('fout', 'Bevestigen kan niet', e.message), knop('Naar het begin', begin, true)); }
   let klaar = await kern.bereidVoor(o, info.wachtwoord);
   const ververs = async () => { if (document.body.contains(ja) && !ja.disabled) klaar = await kern.bereidVoor(o, info.wachtwoord); };
   const klok = setInterval(ververs, 60000), zicht = () => document.hidden || ververs();
@@ -52,7 +52,7 @@ async function toonOpdracht(o, terug) {
     } catch (e) { plaats.replaceChildren(melding('fout', ...reden(e))); ja.disabled = false; ja.textContent = 'Bevestigen'; ververs(); }
   });
   const nee = knop('Annuleren', () => { stop(); if (terug) location.assign(`${terug}#geannuleerd=${encodeURIComponent(o.id)}`); else begin(); }, true);
-  toon(el('h1', info.titel), el('p', 'Lees dit rustig na. Klopt er iets niet, annuleer dan.'),
+  toon(el('h1', `${info.titel} bij ${o.klant}, ben jij dit?`), el('p', 'Kijk na wat er gaat gebeuren. Klopt er iets niet, annuleer dan.'),
     el('div', [el('dl', info.rijen.map(([a, b]) => el('div', [el('dt', a), el('dd', b)]))), info.let_op ? melding('waarschuwing', 'Let op', info.let_op) : ''], { className: 'kaart' }),
     plaats, el('div', [ja, nee], { className: 'knoppen' }), technisch(o));
 }
@@ -60,9 +60,9 @@ async function toonOpdracht(o, terug) {
 async function resultaat(o, info, bewijs) {
   const s = bewaard().find(x => x.id === bewijs.key);
   let m;
-  if (!s) m = melding('gelukt', 'Bevestigd', 'Je passkey werkt op dit toestel. Ze is op een ander toestel gemaakt, daarom kan deze testpagina de handtekening hier niet narekenen.');
-  else m = await kern.controleer(bewijs, s.publiek).catch(() => false) ? melding('gelukt', 'Bevestigd en nagerekend', 'De handtekening klopt. Dit is een test, er is niets verstuurd.')
-    : melding('fout', 'De handtekening klopt niet', 'Maak een foto van dit scherm en stuur ze door.');
+  if (!s) m = melding('gelukt', 'Bevestigd', 'Je passkey werkt op dit toestel. Ze is op een ander toestel gemaakt, daarom kan deze testpagina je bevestiging hier niet narekenen.');
+  else m = await kern.controleer(bewijs, s.publiek).catch(() => false) ? melding('gelukt', 'Bevestigd en nagerekend', 'Alles klopt. Dit is een test, er is niets verstuurd.')
+    : melding('fout', 'De bevestiging klopt niet', 'Maak een foto van dit scherm en stuur ze door.');
   const rest = [];
   if (info.wachtwoord) {
     const p = JSON.parse(new TextDecoder().decode(kern.vanB64(bewijs.payload)));
@@ -105,7 +105,7 @@ function begin() {
   if (TERUG) return toon(el('h1', 'Niets te bevestigen'), el('p', 'Open deze pagina vanuit de Work app.'));
   toon(el('h1', 'Bevestigen instellen'), el('p', 'Maak je passkey en probeer ze uit. Er vertrekt niets naar een klant.'),
     maakKaart('1. Passkey maken'),
-    el('section', [el('h2', '2. Een rol wijzigen'), el('p', 'Lees de opdracht na en bevestig.'), knop('Rol wijzigen proberen', () => toonOpdracht(proef({ type: 'set_role', user_id: 'proef', username: 'jan@voorbeeld.be', role: 'medewerker' })), true)], { className: 'kaart' }),
+    el('section', [el('h2', '2. Een rol wijzigen'), el('p', 'Kijk na wat er staat en bevestig.'), knop('Rol wijzigen proberen', () => toonOpdracht(proef({ type: 'set_role', user_id: 'proef', username: 'jan@voorbeeld.be', role: 'medewerker' })), true)], { className: 'kaart' }),
     el('section', [el('h2', '3. Een gebruiker met wachtwoord'), el('p', 'Na het bevestigen verschijnt een nieuw wachtwoord, enkel op dit toestel.'), knop('Gebruiker aanmaken proberen', () => toonOpdracht(proef({ type: 'create_user', name: 'Jan Voorbeeld', username: 'jan@voorbeeld.be', role: 'superadmin' })), true)], { className: 'kaart' }));
 }
 

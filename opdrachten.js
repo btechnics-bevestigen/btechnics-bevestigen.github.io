@@ -65,10 +65,10 @@ const VAST = ['v', 'id', 'type', 'instance_id', 'klant'];
 
 export function lees(o) {
   const fout = t => { throw new Error(t); };
-  if (o === null || typeof o !== 'object' || Array.isArray(o) || o.v !== 1) fout('De opdracht is onleesbaar.');
-  if (typeof o.id !== 'string' || !/^[A-Za-z0-9_.:-]{1,64}$/.test(o.id)) fout('Het nummer van de opdracht klopt niet.');
+  if (o === null || typeof o !== 'object' || Array.isArray(o) || o.v !== 1) fout('De gegevens zijn onleesbaar.');
+  if (typeof o.id !== 'string' || !/^[A-Za-z0-9_.:-]{1,64}$/.test(o.id)) fout('Het nummer klopt niet.');
   if (!tekst(64)(o.instance_id) || !tekst(120)(o.klant)) fout('Er staat niet bij voor welke klant dit is.');
-  if (!Object.hasOwn(SOORTEN, o.type)) fout('Deze soort opdracht is niet gekend.');
+  if (!Object.hasOwn(SOORTEN, o.type)) fout('Deze handeling is niet gekend.');
   const s = SOORTEN[o.type];
   const eigen = Object.keys(o).filter(k => !VAST.includes(k));
   for (const k of eigen) {

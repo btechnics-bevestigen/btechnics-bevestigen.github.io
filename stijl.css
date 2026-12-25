@@ -1,7 +1,7 @@
 @font-face{font-family:Raleway;src:url(fonts/Raleway-400.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:Raleway;src:url(fonts/Raleway-700.woff2) format("woff2");font-weight:700;font-display:swap}
 @font-face{font-family:Raleway;src:url(fonts/Raleway-800.woff2) format("woff2");font-weight:800;font-display:swap}
-:root{--oranje:#ed6928;--oranje-druk:#db5b1c;--oranje-tekst:#b84e17;--petrol:#04212b;--inkt:#16130f;--grijs:#5d564e;--lijn:#e4ddd2;--vlak:#efe9e1;--bg:#f6f3ee;--kaart:#fff;--fout:#b3132e;--fout-zacht:#fbe9eb;--waarschuwing:#9a5d06;--waarschuwing-zacht:#fdf1dd;--gelukt:#1b6b47;--gelukt-zacht:#e5f2ea;color-scheme:light}
+:root{--oranje-tekst:#b84e17;--petrol:#04212b;--petrol-druk:#1a4553;--zacht:#fbddcb;--zacht-druk:#f8cdb3;--inkt:#16130f;--grijs:#5d564e;--lijn:#e4ddd2;--vlak:#efe9e1;--bg:#f6f3ee;--kaart:#fff;--fout:#b3132e;--fout-zacht:#fbe9eb;--waarschuwing:#9a5d06;--waarschuwing-zacht:#fdf1dd;--gelukt:#1b6b47;--gelukt-zacht:#e5f2ea;color-scheme:light}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--inkt);font:400 17px/1.6 Raleway,system-ui,sans-serif;font-variant-numeric:lining-nums}
@@ -20,10 +20,10 @@ dl div{padding:12px 0;border-bottom:1px solid var(--lijn)}
 dl div:last-child{border-bottom:0}
 dt{font-size:14px;color:var(--grijs)}
 dd{margin:0;font-weight:700;overflow-wrap:anywhere;white-space:pre-wrap}
-button{font:700 16px/1.2 Raleway,system-ui,sans-serif;min-height:48px;border-radius:999px;padding:12px 24px;cursor:pointer;border:2px solid transparent;background:var(--oranje);color:var(--inkt)}
-button:hover{background:var(--oranje-druk)}
-button.tweede{background:transparent;border-color:var(--inkt)}
-button.tweede:hover{background:var(--inkt);color:var(--bg)}
+button{font:700 16px/1.2 Raleway,system-ui,sans-serif;min-height:48px;border-radius:999px;padding:12px 24px;cursor:pointer;border:2px solid transparent;background:var(--petrol);color:#fff}
+button:hover{background:var(--petrol-druk)}
+button.tweede{background:var(--zacht);color:var(--petrol)}
+button.tweede:hover{background:var(--zacht-druk)}
 button:disabled{background:var(--vlak);color:var(--grijs);border-color:transparent;cursor:default}
 button:focus-visible,summary:focus-visible{outline:3px solid var(--inkt);outline-offset:2px}
 .knoppen{display:flex;flex-wrap:wrap;gap:12px}
