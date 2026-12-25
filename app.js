@@ -96,7 +96,7 @@ function maakKaart(titel) {
     } catch (e) { plaats.replaceChildren(melding('fout', ...(e?.name === 'NotAllowedError' ? ['Geen passkey gemaakt', 'Je hebt geannuleerd of het duurde te lang. Probeer gerust opnieuw.'] : ['Dat lukte niet', e?.message || 'Onbekende fout']))); }
     maak.disabled = false;
   });
-  return el('section', [el('h2', titel), el('p', 'Eén keer, op je Mac. Kies voor iCloud Sleutelhanger, dan staat ze daarna ook op je iPhone.'), maak, plaats], { className: 'kaart' });
+  return el('section', [el('h2', titel), el('p', 'Eén keer, op je Mac. Kies voor iCloud Sleutelhanger, dan staat ze daarna ook op je iPhone.'), plaats, maak], { className: 'kaart' });
 }
 function nieuweSleutel() {
   toon(el('h1', 'Nieuwe passkey'), el('p', 'Doe dit enkel de eerste keer, of als je je passkey kwijt bent.'), maakKaart('Passkey maken'));
