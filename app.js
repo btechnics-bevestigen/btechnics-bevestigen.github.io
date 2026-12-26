@@ -1,8 +1,9 @@
 import { lees } from './opdrachten.js';
 import * as kern from './kern.js';
 
-// Testversie: niets vertrekt naar een installatie, het resultaat blijft op het scherm.
-const TERUG = null;
+// Na het bevestigen of annuleren gaat het antwoord achter het hekje terug naar de Work app.
+// null = testversie: het resultaat blijft op het scherm.
+const TERUG = 'https://work.btechnics.be/iot/ondertekend';
 const scherm = document.getElementById('scherm');
 document.getElementById('proeflabel').hidden = !!TERUG;
 
@@ -32,6 +33,9 @@ const toon = (...d) => { scherm.replaceChildren(...d); scrollTo(0, 0); };
 const technisch = o => el('details', [el('summary', 'Technische gegevens'), el('pre', JSON.stringify(o, null, 2))]);
 const reden = e => e?.name === 'NotAllowedError' ? ['Niet bevestigd', 'Je hebt geannuleerd of het duurde te lang. Er is niets verstuurd.']
   : ['Dat lukte niet', `Er is niets verstuurd. (${e?.message || e?.name || 'onbekende fout'})`];
+// Welke installatie hoorde vorige keer bij deze klantnaam? Een andere is verdacht.
+const bekend = () => { try { return new Map(JSON.parse(localStorage.getItem('installaties')) || []); } catch { return new Map(); } };
+const onthoud = o => { try { localStorage.setItem('installaties', JSON.stringify([...bekend().set(o.klant, o.instance_id)])); } catch { /* geen opslag: enkel de waarschuwing vervalt */ } };
 const bewaard = () => { try { return JSON.parse(localStorage.getItem('proefsleutels')) || []; } catch { return []; } };
 
 async function toonOpdracht(o, terug) {
@@ -42,17 +46,22 @@ async function toonOpdracht(o, terug) {
   const klok = setInterval(ververs, 60000), zicht = () => document.hidden || ververs();
   document.addEventListener('visibilitychange', zicht);
   const stop = () => { clearInterval(klok); document.removeEventListener('visibilitychange', zicht); };
-  const plaats = el('div');
+  const plaats = el('div'), vorige = bekend().get(o.klant);
+  const vreemd = vorige && vorige !== o.instance_id ? melding('waarschuwing', 'Andere installatie dan vorige keer', 'Bij deze klantnaam hoorde op dit toestel eerst een andere installatie. Werd die niet vervangen, annuleer dan.') : '';
   const ja = knop('Bevestigen', async () => {
     const k = klaar; ja.disabled = true; ja.textContent = 'Wachten op je bevestiging';
     try {
       const bewijs = await kern.teken(k);
-      stop();
-      if (terug) location.assign(`${terug}#antwoord=${kern.naarHekje({ id: o.id, ondertekend: bewijs })}`); else await resultaat(o, info, bewijs);
+      stop(); onthoud(o);
+      if (terug) {
+        // Komt iemand terug op deze pagina, dan staat er geen vraag meer die al beantwoord is
+        toon(el('h1', 'Bevestigd'), el('p', 'Je mag terug naar de Work app.'));
+        location.assign(`${terug}#antwoord=${kern.naarHekje({ id: o.id, ondertekend: bewijs })}`);
+      } else await resultaat(o, info, bewijs);
     } catch (e) { plaats.replaceChildren(melding('fout', ...reden(e))); ja.disabled = false; ja.textContent = 'Bevestigen'; ververs(); }
   });
   const nee = knop('Annuleren', () => { stop(); if (terug) location.assign(`${terug}#geannuleerd=${encodeURIComponent(o.id)}`); else begin(); }, true);
-  toon(el('h1', `${info.titel} bij ${o.klant}, ben jij dit?`), el('p', 'Kijk na wat er gaat gebeuren. Klopt er iets niet, annuleer dan.'),
+  toon(el('h1', `${info.titel} bij ${o.klant}, ben jij dit?`), el('p', 'Kijk na wat er gaat gebeuren. Klopt er iets niet, annuleer dan.'), vreemd,
     el('div', [el('dl', info.rijen.map(([a, b]) => el('div', [el('dt', a), el('dd', b)]))), info.let_op ? melding('waarschuwing', 'Let op', info.let_op) : ''], { className: 'kaart' }),
     plaats, el('div', [ja, nee], { className: 'knoppen' }), technisch(o));
 }
